@@ -1,0 +1,32 @@
+{
+  "name": "Bici & Menú — Rutas y Planificador Semanal",
+  "short_name": "Bici & Menú",
+  "description": "Monitor GPS de rutas en bicicleta y planificador editorial de menús semanales con exportación a imagen.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F5F0",
+  "theme_color": "#165B44",
+  "lang": "es-MX",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

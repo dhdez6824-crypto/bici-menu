@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" id="meta-theme-color" content="#165B44">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Bici & Menú">
+  <title>Bici &amp; Menú — Rutas GPS y Planificador Semanal</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Top App Bar -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="app-brand">
+        <img src="./icon.svg" alt="" class="brand-icon" width="32" height="32">
+        <div>
+          <h1 class="app-title" id="header-title">Monitor en Bici</h1>
+          <p class="app-subtitle" id="header-subtitle">GPS en vivo y métricas</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-install" class="pill-btn accent-pill" type="button" hidden>Instalar</button>
+        <button id="btn-theme" class="icon-circle-btn" type="button" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema">
+          <span id="theme-icon">&#127769;</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="app-main">
+    <!-- ==================== SECCIÓN 1: MONITOR DE RUTAS EN BICI ==================== -->
+    <section id="view-bike" class="view active" aria-label="Monitor de Rutas en Bici">
+      <!-- Status + Weight Quick Setting -->
+      <div class="status-bar-card">
+        <div class="gps-status-wrap">
+          <span class="status-dot" id="gps-dot"></span>
+          <span class="status-text" id="gps-status-text">GPS listo para iniciar</span>
+        </div>
+        <div class="weight-control" aria-label="Configurar peso corporal en kilogramos">
+          <span class="weight-label">Peso</span>
+          <button type="button" class="mini-step-btn" id="btn-weight-dec" aria-label="Reducir peso">&minus;</button>
+          <input type="number" id="input-weight" min="30" max="200" step="1" value="70" inputmode="numeric" aria-label="Peso en kg">
+          <span class="weight-unit">kg</span>
+          <button type="button" class="mini-step-btn" id="btn-weight-inc" aria-label="Aumentar peso">+</button>
+        </div>
+      </div>
+
+      <!-- Simulation Mode Switch -->
+      <label class="sim-banner" for="toggle-sim">
+        <div class="sim-info">
+          <strong>Modo Simulación (prueba en laptop)</strong>
+          <span>Simula un recorrido real en bici para probar todos los contadores sin moverte.</span>
+        </div>
+        <span class="switch">
+          <input type="checkbox" id="toggle-sim">
+          <span class="slider"></span>
+        </span>
+      </label>
+
+      <!-- Live Telemetry Dashboard -->
+      <div class="telemetry-card">
+        <div class="hero-metrics">
+          <div class="hero-metric">
+            <span class="metric-kicker">Distancia</span>
+            <div class="metric-huge"><span id="val-distance">0.00</span><small>km</small></div>
+          </div>
+          <div class="hero-divider" aria-hidden="true"></div>
+          <div class="hero-metric">
+            <span class="metric-kicker">Tiempo</span>
+            <div class="metric-huge mono" id="val-time">00:00:00</div>
+          </div>
+        </div>
+
+        <div class="sub-metrics-grid">
+          <div class="sub-metric">
+            <span class="metric-kicker">Vel. Actual</span>
+            <strong id="val-speed">0.0</strong>
+            <small>km/h</small>
+          </div>
+          <div class="sub-metric">
+            <span class="metric-kicker">Vel. Promedio</span>
+            <strong id="val-avg-speed">0.0</strong>
+            <small>km/h</small>
+          </div>
+          <div class="sub-metric">
+            <span class="metric-kicker">Calorías</span>
+            <strong id="val-calories">0</strong>
+            <small>kcal</small>
+          </div>
+        </div>
+
+        <!-- Live Mini Trail Canvas -->
+        <div class="trail-box">
+          <div class="trail-header">
+            <span>Trazado de ruta en vivo</span>
+            <span id="val-points" class="trail-points">0 puntos</span>
+          </div>
+          <canvas id="route-canvas" width="640" height="220" aria-label="Mapa de trazado de la ruta"></canvas>
+        </div>
+      </div>
+
+      <!-- Big Action Controls -->
+      <div class="bike-controls">
+        <button type="button" id="btn-start" class="big-action-btn primary">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          <span id="btn-start-text">Iniciar Ruta</span>
+        </button>
+        <div class="bike-controls-secondary">
+          <button type="button" id="btn-pause" class="big-action-btn warning" disabled>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+            <span>Pausar</span>
+          </button>
+          <button type="button" id="btn-finish" class="big-action-btn finish" disabled>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M5 5h14v14H5z"/></svg>
+            <span>Finalizar / Guardar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Route History -->
+      <div class="section-block">
+        <div class="section-head">
+          <h2>Historial de Rutas</h2>
+          <button type="button" id="btn-clear-history" class="text-btn danger" hidden>Borrar todo</button>
+        </div>
+
+        <div class="history-summary" id="history-summary">
+          <div class="summary-chip">
+            <strong id="sum-routes">0</strong>
+            <span>Rutas</span>
+          </div>
+          <div class="summary-chip">
+            <strong id="sum-km">0.00</strong>
+            <span>km totales</span>
+          </div>
+          <div class="summary-chip">
+            <strong id="sum-kcal">0</strong>
+            <span>kcal totales</span>
+          </div>
+        </div>
+
+        <div id="history-list" class="history-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN 2: PLANIFICADOR DE MENÚS SEMANALES ==================== -->
+    <section id="view-menu" class="view" aria-label="Planificador de Menús Semanales" hidden>
+      <!-- Menu Header & Controls -->
+      <div class="menu-hero-card">
+        <div class="menu-week-input-wrap">
+          <label for="input-week-title" class="metric-kicker">Título de la semana</label>
+          <input type="text" id="input-week-title" class="week-title-input" placeholder="Ej. Semana del 1 al 7 de diciembre" maxlength="60">
+        </div>
+
+        <div class="segmented" role="tablist" aria-label="Modo del planificador">
+          <button type="button" id="mode-editorial" class="seg-btn active" role="tab" aria-selected="true">Vista Editorial</button>
+          <button type="button" id="mode-editor" class="seg-btn" role="tab" aria-selected="false">Editar Semana</button>
+        </div>
+
+        <button type="button" id="btn-export-menu" class="big-action-btn editorial-export">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Exportar Menú como Imagen</span>
+        </button>
+
+        <div class="menu-quick-actions">
+          <button type="button" id="btn-fill-sample" class="chip-action">Cargar menú ejemplo</button>
+          <button type="button" id="btn-clear-menu" class="chip-action muted">Limpiar semana</button>
+        </div>
+      </div>
+
+      <!-- Editorial Menu Cards View -->
+      <div id="menu-editorial-container" class="editorial-grid"></div>
+
+      <!-- Full-Week Free-Text Editor View -->
+      <div id="menu-editor-container" class="editor-grid" hidden></div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <button type="button" class="nav-tab active" data-tab="bike" aria-current="page">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="5.5" cy="17.5" r="3.5"/>
+        <circle cx="18.5" cy="17.5" r="3.5"/>
+        <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h3"/>
+      </svg>
+      <span>Rutas en Bici</span>
+    </button>
+    <button type="button" class="nav-tab" data-tab="menu">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        <line x1="8" y1="7" x2="16" y2="7"/>
+        <line x1="8" y1="11" x2="16" y2="11"/>
+      </svg>
+      <span>Menú Semanal</span>
+    </button>
+  </nav>
+
+  <!-- Quick Day Edit Modal (from Editorial Card) -->
+  <div id="day-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="day-modal-title" hidden>
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="day-modal-title">Editar Día</h3>
+        <button type="button" id="btn-day-modal-close" class="icon-circle-btn small" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body" id="day-modal-fields"></div>
+      <div class="modal-foot">
+        <button type="button" id="btn-day-modal-done" class="big-action-btn primary compact">Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Image Preview Modal -->
+  <div id="export-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="export-modal-title" hidden>
+    <div class="modal-sheet large">
+      <div class="modal-head">
+        <h3 id="export-modal-title">Menú listo para compartir</h3>
+        <button type="button" id="btn-export-close" class="icon-circle-btn small" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body export-preview-body">
+        <img id="export-preview-img" alt="Vista previa del menú semanal exportado">
+      </div>
+      <div class="modal-foot export-foot">
+        <button type="button" id="btn-download-png" class="big-action-btn editorial-export compact">Descargar PNG</button>
+        <button type="button" id="btn-share-png" class="big-action-btn primary compact" hidden>Compartir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
